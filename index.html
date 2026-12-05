@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tally: Habit Tracker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f3f5ec;--card:#fff;--ink:#1d2a20;--mut:#5f6d62;--line:#d9dfd0;--acc:#4b3bd6;--accink:#fff;--ok:#1fa97a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11151f;--card:#1b2130;--ink:#eaf0ea;--mut:#9aa8a0;--line:#2d364a;--ok:#4fd6a4}}
+:root[data-theme="dark"]{--bg:#11151f;--card:#1b2130;--ink:#eaf0ea;--mut:#9aa8a0;--line:#2d364a;--ok:#4fd6a4}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Figtree",system-ui,-apple-system,sans-serif}
+main{max-width:560px;margin:0 auto;padding:18px 16px 56px}
+h1,h2{font-family:"Bricolage Grotesque","Arial Black",sans-serif;margin:0}
+h1{font-size:34px}h2{font-size:20px;margin-bottom:10px}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.date{color:var(--mut);margin:0 0 16px}
+.pill{border:0;border-radius:99px;padding:7px 14px;background:var(--acc);color:var(--accink);font-weight:700}
+.pill.on{background:var(--ok);color:#06251a}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.h{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.h:first-of-type{border-top:0}
+.chk{flex:none;width:44px;height:44px;border-radius:50%;border:3px solid var(--line);background:transparent;color:var(--accink);font-size:22px;font-weight:700}
+.chk.d{background:var(--ok);border-color:var(--ok);color:#06251a}
+.hn{flex:1;min-width:0}
+.hn b{display:block;overflow-wrap:anywhere}
+.hn small{color:var(--mut)}
+.dots{display:flex;gap:4px;margin-top:4px}
+.dots i{width:14px;height:14px;border-radius:4px;background:var(--line)}
+.dots i.d{background:var(--ok)}
+.rm{border:0;background:none;color:var(--mut);font-size:13px;text-decoration:underline}
+.add,.row{display:flex;gap:8px}
+.add input{flex:1;min-width:0;padding:11px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.add button{border:0;border-radius:10px;padding:0 18px;background:var(--acc);color:var(--accink);font-weight:700}
+.out{flex:1;padding:12px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:700}
+textarea{display:block;width:100%;padding:11px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin:6px 0 12px}
+.lim{color:var(--mut);font-size:13px;margin:8px 0 0}
+.bars{display:flex;gap:8px;align-items:flex-end;height:130px}
+.bars div{flex:1;text-align:center;font-size:12px;color:var(--mut)}
+.bars i{display:block;background:var(--acc);border-radius:6px 6px 0 0;margin-bottom:4px;min-height:4px}
+.locked{position:relative}
+.locked .bars{filter:blur(5px);opacity:.6}
+.locked .unl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:46px;height:46px;border-radius:50%;border:3px solid transparent;position:relative}
+.sw button.sel{border-color:var(--ink)}
+.sw button.lk::after{content:"Pro";position:absolute;inset:auto -4px -6px auto;font-size:10px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:6px;padding:0 4px}
+.ov{position:fixed;inset:0;background:rgba(6,10,20,.7);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.ov.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto}
+.sheet ul{padding-left:20px;margin:10px 0 14px}
+.sheet p{margin:0 0 10px}
+.cta{display:block;text-align:center;text-decoration:none;width:100%;border:0;border-radius:12px;padding:14px;background:var(--acc);color:var(--accink);font-weight:700}
+.link{border:0;background:none;color:var(--mut);width:100%;padding:12px 0 0}
+.fine{font-size:12px;color:var(--mut);margin:8px 0 0}
+.foot{display:flex;gap:18px;justify-content:center;margin-top:6px}
+.foot .link{width:auto;padding:8px;text-decoration:underline}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;max-width:calc(100% - 24px)}
+.toast[hidden]{display:none}
+.toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;padding:4px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>Tally</h1><button class="pill" id="pro">Go Pro</button></div>
+  <p class="date" id="date"></p>
+  <section class="card" id="wel" hidden><h2>Welcome to Tally</h2><p>Add a habit, then tap its circle each day you do it. Your streak grows with every day in a row. The free plan holds 3 habits, and everything stays on this device.</p><button class="cta" id="welx">Got it</button></section>
+  <section class="card" id="list"></section>
+  <section class="card"><h2>Add a habit</h2>
+    <div class="add"><input id="name" maxlength="40" placeholder="Drink water, read 10 pages…" aria-label="Habit name"><button id="addb">Add</button></div>
+    <p class="lim" id="lim"></p></section>
+  <section class="card" id="ins"></section>
+  <section class="card"><h2>Color theme</h2><div class="sw" id="sw"></div></section>
+  <section class="card"><h2>Back up</h2><p class="lim" style="margin:0 0 10px">Your habits live only in this browser. Save a copy so you can bring them back later.</p><div class="row"><button class="out" id="bkb">Back up</button><button class="out" id="rsb">Restore</button></div></section>
+  <p class="foot"><button class="link" data-l="privacy">Privacy</button><button class="link" data-l="terms">Terms</button></p>
+</main>
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+(function(){
+var SELLER="",EMAIL="";
+var HASHES=["b8d54068ee752f1f4e459af36770ace269a6adc49403fcbd1581372e125c6a13"];
+var FREE=3,pro=false,habits=[],theme=0,undo=null,utimer=0;
+var COLORS=[["#4b3bd6",false],["#d6336c",true],["#0b7285",true],["#e8590c",true]];
+var $=function(i){return document.getElementById(i)};
+try{pro=HASHES.indexOf(localStorage.getItem("tally-pro"))>-1}catch(e){}
+try{theme=+localStorage.getItem("tally-theme")||0}catch(e){}
+try{var s=localStorage.getItem("tally-habits");if(s)habits=JSON.parse(s)||[]}catch(e){}
+if(!habits.length)habits=[{id:1,name:"Drink water",days:{}},{id:2,name:"Walk 20 minutes",days:{}}];
+function save(){try{localStorage.setItem("tally-habits",JSON.stringify(habits))}catch(e){}}
+function key(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
+function back(n){var d=new Date();d.setDate(d.getDate()-n);return d}
+function streak(h){var n=0,i=h.days[key(back(0))]?0:1;while(h.days[key(back(i))]){n++;i++}return n}
+function sha(s){if(!window.crypto||!crypto.subtle)return Promise.reject();return crypto.subtle.digest("SHA-256",new TextEncoder().encode("tally|"+s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}
+function showSheet(h){$("sheet").innerHTML=h;$("ov").classList.add("on")}
+function shut(){$("ov").classList.remove("on")}
+function toast(msg,canUndo){var t=$("toast");t.innerHTML="";var m=document.createElement("span");m.textContent=msg;t.appendChild(m);
+  if(canUndo){var b=document.createElement("button");b.textContent="Undo";b.onclick=function(){if(undo){habits.splice(undo.i,0,undo.h);undo=null;save();render()}t.hidden=true};t.appendChild(b)}
+  t.hidden=false;clearTimeout(utimer);utimer=setTimeout(function(){t.hidden=true;undo=null},7000)}
+$("date").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+
+function render(){
+  if(!COLORS[theme]||(COLORS[theme][1]&&!pro))theme=0;
+  document.documentElement.style.setProperty("--acc",COLORS[theme][0]);
+  $("pro").textContent=pro?"Pro active":"Go Pro";$("pro").className="pill"+(pro?" on":"");
+  var h="<h2>Today</h2>";
+  if(!habits.length)h+="<p>No habits yet. Add one below to start your streak.</p>";
+  habits.forEach(function(x){
+    var done=x.days[key(back(0))],dots="";
+    for(var i=6;i>=0;i--)dots+='<i class="'+(x.days[key(back(i))]?"d":"")+'"></i>';
+    var st=streak(x);
+    h+='<div class="h"><button class="chk'+(done?" d":"")+'" data-t="'+x.id+'" aria-pressed="'+(!!done)+'">'+(done?"✓":"")+'</button><div class="hn"><b></b><small>'+(st?st+"-day streak":"Start your streak today")+'</small><div class="dots" aria-hidden="true">'+dots+'</div></div><button class="rm" data-r="'+x.id+'">Remove</button></div>';
+  });
+  $("list").innerHTML=h;
+  var names=$("list").querySelectorAll(".hn b"),chks=$("list").querySelectorAll(".chk");
+  habits.forEach(function(x,i){names[i].textContent=x.name;chks[i].setAttribute("aria-label","Mark "+x.name+" done")});
+  $("lim").textContent=pro?"Pro: unlimited habits.":habits.length+" of "+FREE+" free habits used.";
+  var bars="";
+  for(var i=6;i>=0;i--){var k=key(back(i)),c=0;habits.forEach(function(x){if(x.days[k])c++});var p=habits.length?Math.round(c/habits.length*100):0;
+    bars+='<div><i style="height:'+Math.max(4,Math.round(p*.9))+'px"></i>'+back(i).toLocaleDateString(undefined,{weekday:"narrow"})+'</div>'}
+  $("ins").className="card"+(pro?"":" locked");
+  $("ins").innerHTML='<h2>Weekly insights</h2><div class="bars">'+bars+'</div>'+(pro?'<p class="lim">Share of habits completed each day.</p>':'<div class="unl"><button class="pill" id="unl">Unlock insights</button></div>');
+  var sw="";COLORS.forEach(function(c,i){
+    sw+='<button data-c="'+i+'" class="'+(i===theme?"sel ":"")+(c[1]&&!pro?"lk":"")+'" style="background:'+c[0]+'" aria-label="Theme color '+(i+1)+'"></button>'});
+  $("sw").innerHTML=sw;
+  var u=$("unl");if(u)u.onclick=sheetOpen;
+}
+$("list").addEventListener("click",function(e){
+  var t=e.target.closest("[data-t]"),r=e.target.closest("[data-r]");
+  if(t){var x=habits.filter(function(h){return h.id==t.dataset.t})[0],k=key(back(0));if(x.days[k])delete x.days[k];else x.days[k]=1;save();render()}
+  if(r){var ix=-1;habits.forEach(function(h,j){if(h.id==r.dataset.r)ix=j});
+    if(ix>-1){undo={h:habits[ix],i:ix};habits.splice(ix,1);save();render();toast("Habit removed.",true)}}
+});
+function add(){
+  var v=$("name").value.trim();if(!v)return;
+  if(!pro&&habits.length>=FREE){sheetOpen();return}
+  undo=null;$("toast").hidden=true;
+  habits.push({id:Date.now(),name:v,days:{}});$("name").value="";save();render();
+}
+$("addb").onclick=add;$("name").addEventListener("keydown",function(e){if(e.key==="Enter")add()});
+$("sw").addEventListener("click",function(e){
+  var b=e.target.closest("[data-c]");if(!b)return;var i=+b.dataset.c;
+  if(COLORS[i][1]&&!pro){sheetOpen();return}
+  theme=i;try{localStorage.setItem("tally-theme",String(i))}catch(x){}render();
+});
+$("pro").onclick=function(){if(!pro)sheetOpen()};
+
+function sheetOpen(){
+  showSheet('<h2>Tally Pro</h2><ul><li>Unlimited habits (free plan: '+FREE+')</li><li>Weekly insights chart</li><li>Extra color themes</li></ul>'
+  +'<p><b>$4.99 per month</b>, cancel anytime in Stripe.</p>'
+  +'<a class="cta" href="https://buy.stripe.com/9B600ccgz4j8dBbfGD7kc02" target="_blank" rel="noopener">Subscribe with Stripe</a><p class="fine">After you pay, Stripe shows your access code. Enter it here.</p><div class="add" style="margin:12px 0"><input id="code" placeholder="Access code" aria-label="Access code" autocapitalize="characters" autocomplete="off"><button id="redeem">Unlock</button></div><p class="fine" id="cerr" role="alert"></p><button class="link" id="no">Maybe later</button>'
+  +'<p class="fine">Payments are handled by Stripe. Access codes are checked in your browser, so this is a light lock, not strong security.</p>');
+  $("redeem").onclick=function(){
+    var v=$("code").value.trim().toUpperCase().replace(/\s+/g,"");
+    sha(v).then(function(h){
+      if(HASHES.indexOf(h)>-1){pro=true;try{localStorage.setItem("tally-pro",h)}catch(e){}shut();render()}
+      else $("cerr").textContent="That code doesn’t match. Check the code on your Stripe confirmation page."
+    }).catch(function(){$("cerr").textContent="Couldn’t check the code in this browser. Open Tally over https and try again."});
+  };
+  $("no").onclick=shut;
+}
+$("ov").addEventListener("click",function(e){if(e.target===$("ov"))shut()});
+
+$("bkb").onclick=function(){
+  showSheet('<h2>Back up</h2><p>Copy this text and keep it somewhere safe, like a note to yourself. Paste it under Restore to bring your habits back.</p><textarea id="bk" rows="5" readonly aria-label="Backup text"></textarea><button class="cta" id="cp">Copy</button><p class="fine" id="bm" role="status"></p><button class="link" id="no3">Close</button>');
+  var ta=$("bk");ta.value=JSON.stringify({v:1,habits:habits});ta.focus();ta.select();
+  $("cp").onclick=function(){
+    var ok=function(){$("bm").textContent="Copied."},no=function(){ta.select();try{document.execCommand("copy");ok()}catch(e){$("bm").textContent="Select the text above and copy it by hand."}};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(ok,no);else no();
+  };
+  $("no3").onclick=shut;
+};
+$("rsb").onclick=function(){
+  showSheet('<h2>Restore</h2><p>Paste your backup text below. This replaces the habits on this device.</p><textarea id="rs" rows="5" aria-label="Backup text to restore"></textarea><button class="cta" id="go">Restore habits</button><p class="fine" id="rm2" role="alert"></p><button class="link" id="no4">Cancel</button>');
+  $("no4").onclick=shut;
+  $("go").onclick=function(){
+    try{
+      var d=JSON.parse($("rs").value.trim()),a=Array.isArray(d)?d:d.habits;if(!Array.isArray(a))throw 0;
+      var out=[];a.forEach(function(x,j){
+        if(x&&typeof x.name==="string"&&x.name.trim()){var days={};
+          if(x.days&&typeof x.days==="object")Object.keys(x.days).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k))days[k]=1});
+          out.push({id:Date.now()+j,name:x.name.trim().slice(0,40),days:days})}});
+      if(!out.length)throw 0;
+      var cut=!pro&&out.length>FREE;if(cut)out=out.slice(0,FREE);
+      habits=out;undo=null;save();render();shut();
+      toast(cut?"Restored the first "+FREE+" habits (free plan limit).":"Habits restored.");
+    }catch(e){$("rm2").textContent="That doesn’t look like a Tally backup. Paste the full text you copied."}
+  };
+};
+
+var wel=$("wel");try{if(localStorage.getItem("tally-wel")!=="1")wel.hidden=false}catch(e){wel.hidden=false}
+$("welx").onclick=function(){wel.hidden=true;try{localStorage.setItem("tally-wel","1")}catch(e){}};
+var WHO=SELLER?"Tally is operated by "+SELLER+". ":"",
+CONTACT=EMAIL?"Questions, refunds or privacy requests: "+EMAIL+".":"For questions or refunds, use the email on your Stripe receipt.";
+var DOC={
+privacy:["Privacy","<p>"+WHO+"Tally keeps your habits, check-ins, color theme and Pro status in your own browser, on your own device. They are not uploaded to us.</p><p>If you subscribe, payment is handled by Stripe. Stripe collects your payment details and email address. We never see your card number.</p><p>The page loads fonts from Google Fonts, which may log your visit. We don’t run advertising or tracking in Tally.</p><p>If you clear your browser data, your habits are deleted and can’t be recovered unless you saved a backup with the Back up button.</p><p>"+CONTACT+"</p>"],
+terms:["Terms","<p>"+WHO+"Tally is provided as is, with no guarantee that it will always be available or free of errors. It is not medical or professional advice.</p><p>Tally Pro costs $4.99 per month, billed by Stripe, and renews every month until you cancel. You can cancel at any time using the link in your Stripe receipt email, and cancelling stops future charges.</p><p>Pro is unlocked on your device with an access code, so it may keep working after you cancel until we change the code. We may change the code or end Pro at any time. Your code is for your own use, so please don’t share it.</p><p>Habits are stored only on your device, so use Back up for anything you can’t lose.</p><p>"+CONTACT+"</p>"]};
+document.querySelectorAll("[data-l]").forEach(function(b){b.onclick=function(){var d=DOC[b.dataset.l];showSheet("<h2>"+d[0]+"</h2>"+d[1]+'<button class="link" id="no2">Close</button>');$("no2").onclick=shut}});
+render();
+})();
+</script>
+</body>
+</html>
